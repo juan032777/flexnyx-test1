@@ -35,7 +35,8 @@ try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch (e) {
 // Phones only allow sound after a tap. The game's sound is made here and woken in that same tap, so the title music can start by itself.
 (function () {
   try {
-    var AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), F = function () { setTimeout(function () { if (ac.state === 'running' && ac.onstatechange) ac.onstatechange(); }, 0); return ac; }; F.prototype = AC.prototype; window.AudioContext = window.webkitAudioContext = F;
+    var AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), F = function () { setTimeout(function () { if (ac.state === 'running' && ac.onstatechange) ac.onstatechange(); }, 0); return ac; };      // the film already woke the sound, so tell the game: it waits for this signal and holds every sound until it comes
+    F.prototype = AC.prototype; window.AudioContext = window.webkitAudioContext = F;
     var wake = function () { if (ac.state !== 'running' && ac.resume) ac.resume(); }; ['touchend', 'mousedown', 'keydown'].forEach(function (e) { document.addEventListener(e, wake, true); });
   } catch (e) {}
   var load = document.getElementById('load'), tap = document.getElementById('tap'), film = document.getElementById('film'), logo = document.getElementById('logo'), wait = document.getElementById('wait'), stage = 0, since = 0, ready = false;
@@ -58,7 +59,7 @@ try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch (e) {
 <script>
 // Every build has its own number (the build script writes it here and in version.txt). The files are asked for with that number, so a
 // phone can never mix files it kept from an older build with new ones: that crashed Safari. And an old copy of this page notices and reloads.
-var V = '1224-0205', q = new URLSearchParams(location.search), again = q.get('r'), msg = document.getElementById('msg'), tag = '?v=' + V + (again ? '-' + again : '');
+var V = '1224-0258', q = new URLSearchParams(location.search), again = q.get('r'), msg = document.getElementById('msg'), tag = '?v=' + V + (again ? '-' + again : '');
 var tried = again && Date.now() - parseInt(again, 36) < 60000;      // just reloaded for this: don't go round in circles
 function fresh() { q.set('r', Date.now().toString(36)); location.replace(location.pathname + '?' + q.toString().replace('dev=', 'dev')); }
 function broken(text) { if (!tried) return fresh(); document.getElementById('load').style.display = 'flex'; document.getElementById('load').style.opacity = 1; if (window.flexOpening) window.flexOpening.stop(); msg.textContent = 'It could not start. Close this tab and open the link again. (' + ('' + text).slice(0, 160) + ')'; }
